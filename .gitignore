@@ -1,0 +1,14 @@
+node_modules/
+.tmp/
+data/
+.DS_Store
+config.json
+
+# Compiled macOS native binaries & app bundle (rebuilt via npm run build:mac)
+bin/mac-scroll
+bin/chatgpt-toggle-mode
+bin/sidebar-task-switch
+bin/read-replies
+bin/check-app-busy
+bin/AppIcon.icns
+*.app

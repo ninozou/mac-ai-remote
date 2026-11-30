@@ -1,0 +1,102 @@
+{
+  "port": 3847,
+  "channels": [
+    {
+      "id": "antigravity",
+      "name": "Antigravity",
+      "sub": "APP",
+      "appName": "Antigravity",
+      "shortcuts": {
+        "new_chat": { "key": "n", "modifiers": ["command"] },
+        "prev_window": { "keyCode": 50, "modifiers": ["command", "shift"] },
+        "next_window": { "keyCode": 50, "modifiers": ["command"] },
+        "stop": { "keyCode": 53, "modifiers": [] },
+        "submit": { "keyCode": 36, "modifiers": [] }
+      }
+    },
+    {
+      "id": "hermes",
+      "name": "Hermes",
+      "sub": "APP",
+      "appName": "Hermes",
+      "shortcuts": {
+        "new_chat": { "key": "n", "modifiers": ["command"] },
+        "prev_window": { "keyCode": 50, "modifiers": ["command", "shift"] },
+        "next_window": { "keyCode": 50, "modifiers": ["command"] },
+        "stop": { "keyCode": 53, "modifiers": [] },
+        "submit": { "keyCode": 36, "modifiers": [] }
+      }
+    },
+    {
+      "id": "gemini",
+      "name": "Gemini",
+      "sub": "WEB",
+      "appName": "Google Chrome",
+      "profileDirectory": "Default",
+      "url": "https://gemini.google.com/app",
+      "shortcuts": {
+        "new_chat": { "key": "o", "modifiers": ["command", "shift"] },
+        "prev_window": { "keyCode": 50, "modifiers": ["command", "shift"] },
+        "next_window": { "keyCode": 50, "modifiers": ["command"] },
+        "stop": { "keyCode": 53, "modifiers": [] },
+        "submit": { "keyCode": 36, "modifiers": [] }
+      }
+    },
+    {
+      "id": "chatgpt",
+      "name": "GPT",
+      "sub": "APP",
+      "appName": "ChatGPT",
+      "shortcuts": {
+        "new_chat": { "key": "n", "modifiers": ["command"] },
+        "prev_window": { "keyCode": 50, "modifiers": ["command", "shift"] },
+        "next_window": { "keyCode": 50, "modifiers": ["command"] },
+        "stop": { "keyCode": 53, "modifiers": [] },
+        "submit": { "keyCode": 36, "modifiers": [] },
+        "toggle_codex_gpt": { "key": "b", "modifiers": ["option", "command"] }
+      }
+    }
+  ],
+  "prompts": [
+    {
+      "id": "p1",
+      "label": "继续",
+      "type": "text",
+      "text": "继续下一步",
+      "autoSend": true
+    },
+    {
+      "id": "p2",
+      "label": "修报错",
+      "type": "text",
+      "text": "帮我分析并修复这个报错",
+      "autoSend": true
+    },
+    {
+      "id": "p3",
+      "label": "总结",
+      "type": "text",
+      "text": "请简明总结上面的核心内容",
+      "autoSend": true
+    },
+    {
+      "id": "p4",
+      "label": "新建对话",
+      "type": "action",
+      "action": "new_chat"
+    },
+    {
+      "id": "p5",
+      "label": "截屏发AI",
+      "type": "action",
+      "action": "screenshot_to_ai"
+    },
+    {
+      "id": "p6",
+      "label": "解释代码",
+      "type": "text",
+      "text": "请用通俗清晰的方式解释上面这段逻辑",
+      "autoSend": true
+    }
+  ]
+}

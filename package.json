@@ -1,0 +1,15 @@
+{
+  "name": "mac-ai-remote",
+  "version": "1.0.0",
+  "description": "Vertical iPhone PWA remote controller for Mac AI apps (Antigravity, Hermes, Gemini, ChatGPT)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "build:mac": "bash scripts/build-mac.sh"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "qrcode": "^1.5.4",
+    "ws": "^8.18.0"
+  }
+}
