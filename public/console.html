@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI 遥控台</title>
+  <link rel="stylesheet" href="/console.css?v=6" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Navigation Sidebar (216px, no overflow, no permanent QR clutter) -->
+    <aside class="nav-rail">
+      <div class="nav-top">
+        <div class="brand-row">
+          <div class="brand-mark" aria-hidden="true">
+            <span class="mark-ring"></span>
+            <span class="mark-core"></span>
+          </div>
+          <h1>AI 遥控台</h1>
+        </div>
+
+        <nav class="nav-menu" aria-label="功能分区">
+          <button class="nav-item active" data-section="logs" type="button">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+            </svg>
+            <span>指令记录</span>
+            <span class="nav-badge fail" id="navFailBadge" hidden>0</span>
+          </button>
+
+          <button class="nav-item" data-section="pair" type="button">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+              <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+              <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+              <path d="M14 14h3v3h-3zM20 14v3h-3M14 20h7"></path>
+            </svg>
+            <span>设备配对</span>
+          </button>
+
+          <button class="nav-item" data-section="macros" type="button">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="8" height="8" rx="1.5"></rect>
+              <rect x="13" y="3" width="8" height="8" rx="1.5"></rect>
+              <rect x="3" y="13" width="8" height="8" rx="1.5"></rect>
+              <rect x="13" y="13" width="8" height="8" rx="1.5"></rect>
+            </svg>
+            <span>频道与宏键</span>
+          </button>
+
+          <button class="nav-item" data-section="system" type="button">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+            <span>系统与权限</span>
+          </button>
+        </nav>
+      </div>
+
+      <footer class="nav-footer">
+        <div class="conn-status" id="connPill">
+          <span class="status-dot" id="connDot"></span>
+          <span id="connLabel">等待手机连接</span>
+        </div>
+        <div class="nav-endpoint" id="navEndpoint">127.0.0.1:3847</div>
+      </footer>
+    </aside>
+
+    <!-- Right Workspace Area -->
+    <main class="workspace">
+      <!-- SECTION 1: Live Command & Message Logs -->
+      <section class="section-page" id="section-logs">
+        <header class="page-header">
+          <div class="page-title-group">
+            <h2>指令记录</h2>
+            <div class="stream-metrics">
+              <span>共 <strong id="statTotal">0</strong> 条</span>
+              <span class="sep">/</span>
+              <span class="m-ok">成功 <strong id="statOk">0</strong></span>
+              <span class="sep">/</span>
+              <span class="m-fail">失败 <strong id="statFail">0</strong></span>
+            </div>
+          </div>
+          <div class="page-actions">
+            <div class="filter-group" role="tablist" aria-label="记录筛选">
+              <button class="filter-tab active" data-filter="pairs" type="button">消息与回复</button>
+              <button class="filter-tab" data-filter="all" type="button">全部指令</button>
+              <button class="filter-tab" data-filter="failed" type="button">仅失败</button>
+            </div>
+            <div class="clear-menu-wrap" id="clearMenuWrap">
+              <button class="btn-outline clear-trigger" id="clearLogBtn" type="button" aria-haspopup="true" aria-expanded="false">
+                <span>删除记录</span>
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </button>
+              <div class="clear-popover" id="clearPopover" hidden>
+                <button class="clear-opt" id="enterMultiSelectBtn" type="button">多选批量删除</button>
+                <div class="clear-divider"></div>
+                <button class="clear-opt" data-clear-mode="latest_10" type="button">删除最近 10 条</button>
+                <button class="clear-opt" data-clear-mode="days_7" type="button">删除过去 7 天</button>
+                <button class="clear-opt" data-clear-mode="days_30" type="button">删除过去 30 天</button>
+                <div class="clear-divider"></div>
+                <button class="clear-opt danger" data-clear-mode="all" type="button">清空全部记录</button>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <!-- Per-Software Filter Bar -->
+        <div class="app-filter-bar" id="appFilterBar" role="tablist" aria-label="按软件筛选">
+          <button class="app-pill active" data-app="all" type="button">全部软件</button>
+          <button class="app-pill" data-app="antigravity" type="button">Antigravity</button>
+          <button class="app-pill" data-app="hermes" type="button">Hermes</button>
+          <button class="app-pill" data-app="gemini" type="button">Gemini</button>
+          <button class="app-pill" data-app="gpt" type="button">GPT</button>
+          <button class="app-pill" data-app="codex" type="button">Codex</button>
+        </div>
+
+        <!-- Batch Multi-Select Bar -->
+        <div class="select-bar" id="selectBar" hidden>
+          <div class="select-bar-left">
+            <span class="select-count" id="selectCountLabel">已选 0 条</span>
+            <button class="btn-outline btn-xs" id="selectAllBtn" type="button">全选当前</button>
+          </div>
+          <div class="select-bar-right">
+            <button class="btn-outline btn-xs" id="cancelSelectBtn" type="button">取消</button>
+            <button class="btn-danger btn-xs" id="deleteSelectedBtn" type="button" disabled>删除所选</button>
+          </div>
+        </div>
+
+        <div class="stream-list" id="streamList">
+          <div class="empty-state" id="emptyState">
+            <svg class="empty-svg" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="7" y="2" width="10" height="20" rx="2.5"></rect>
+              <circle cx="12" cy="11" r="2.2"></circle>
+              <line x1="10" y1="17" x2="14" y2="17"></line>
+            </svg>
+            <h3>尚未收到遥控消息</h3>
+            <p>Antigravity、Hermes、Gemini、GPT 与 Codex 各自独立保留最近 5 条消息与 AI 回复，发送后会实时显示在这里。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 2: Device Pairing Center -->
+      <section class="section-page" id="section-pair" hidden>
+        <header class="page-header">
+          <div class="page-title-group">
+            <h2>设备配对</h2>
+          </div>
+          <div class="page-actions">
+            <button class="btn-primary" id="copyUrlBtn" type="button">复制局域网地址</button>
+          </div>
+        </header>
+
+        <div class="page-scroll pair-layout">
+          <div class="pair-hero">
+            <div class="qr-frame">
+              <img id="qrImg" src="" alt="iPhone 扫码配对二维码" />
+            </div>
+            <div class="pair-details">
+              <h3>连接 iPhone 遥控器</h3>
+              <code class="lan-code" id="lanUrlCode">http://127.0.0.1:3847</code>
+              <ol class="pair-steps">
+                <li>确认闲置 iPhone 与本机 Mac 连在同一个 Wi-Fi 下。</li>
+                <li>用 iPhone 相机扫描左侧二维码，在 Safari 打开页面。</li>
+                <li>点击 Safari 底部分享图标，选择「添加到主屏幕」即可获得全屏原生遥控器。</li>
+              </ol>
+            </div>
+          </div>
+
+          <div class="esp-box">
+            <h3>ESP32 硬件对接接口（局域网通用）</h3>
+            <p>后续接入 ESP32 按键或旋钮时，直接向本机发送 HTTP POST JSON 即可复用全部通道能力：</p>
+            <pre class="code-snippet" id="espSnippet">POST http://127.0.0.1:3847/api/cmd
+Content-Type: application/json
+
+{"type": "switch_channel", "channelId": "chatgpt"}</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 3: Channels & Quick Macros -->
+      <section class="section-page" id="section-macros" hidden>
+        <header class="page-header">
+          <div class="page-title-group">
+            <h2>频道与宏键</h2>
+          </div>
+          <div class="page-actions">
+            <span class="save-hint" id="macroSaveHint">修改后实时同步到 iPhone</span>
+            <button class="btn-primary" id="saveMacrosBtn" type="button">保存宏键配置</button>
+          </div>
+        </header>
+
+        <div class="page-scroll macros-layout">
+          <div class="sub-block">
+            <h3>4 个 AI 频道（点击可在本机直接测试切换）</h3>
+            <div class="channel-grid-4" id="channelList"></div>
+          </div>
+
+          <div class="sub-block">
+            <h3>iPhone 快捷宏键（3×2 矩阵）</h3>
+            <div class="macros-grid" id="macrosEditorGrid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 4: System & Permissions -->
+      <section class="section-page" id="section-system" hidden>
+        <header class="page-header">
+          <div class="page-title-group">
+            <h2>系统与权限</h2>
+          </div>
+          <div class="page-actions">
+            <button class="btn-outline" id="recheckPermBtn" type="button">重新检测权限</button>
+          </div>
+        </header>
+
+        <div class="page-scroll system-layout">
+          <div class="sys-row" id="permRow">
+            <div class="sys-left">
+              <span class="perm-icon" id="permIcon" aria-hidden="true"></span>
+              <div>
+                <div class="sys-title" id="permTitle">正在检测辅助功能权限…</div>
+                <div class="sys-desc" id="permDesc">用于模拟快捷键、安全粘贴中文与切换侧边栏任务。如未授权，请在「系统设置 → 隐私与安全性 → 辅助功能」中勾选 AI 遥控台。</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sys-row">
+            <div class="sys-left">
+              <div>
+                <div class="sys-title">保持 Mac 不休眠（caffeinate）</div>
+                <div class="sys-desc">开启后，在沙发上用手机遥控 Mac 时不会因息屏导致 Wi-Fi 断开；关闭本软件会自动恢复系统默认休眠策略。</div>
+              </div>
+            </div>
+            <button class="switch-btn" id="keepAwakeBtn" type="button" role="switch" aria-checked="false" aria-label="保持 Mac 不休眠">
+              <span class="switch-thumb"></span>
+            </button>
+          </div>
+
+          <div class="sys-row">
+            <div class="sys-left">
+              <div>
+                <div class="sys-title">本地隐私与零消耗说明</div>
+                <div class="sys-desc">全部通信仅在家庭局域网内完成，不经过公网服务器，不消耗任何 AI Token；临时截图在发送或删除后立即清理。</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/console.js?v=7"></script>
+</body>
+</html>

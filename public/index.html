@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="AI 遥控器" />
+  <meta name="theme-color" content="#111214" />
+  <title>Mac AI 遥控器</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" href="/icon.svg" />
+  <link rel="stylesheet" href="/styles.css?v=9" />
+</head>
+<body>
+  <main class="remote-chassis" id="remoteChassis">
+    <!-- 1. Top Status Bar -->
+    <header class="status-bar">
+      <div class="status-left">
+        <span class="led" id="connLed"></span>
+        <span class="status-text" id="connText">连接 Mac 中…</span>
+      </div>
+      <div class="status-right">
+        <button class="reply-pill-btn" id="repliesBtn" type="button">💬 看回复</button>
+        <span class="front-app" id="frontAppBadge">—</span>
+        <button class="icon-btn" id="settingsBtn" type="button" aria-label="设置">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- 1b. Channel Selector Strip -->
+    <section class="panel-section">
+      <div class="section-meta">
+        <span>CH · 频道切换</span>
+        <span class="hint-micro" id="channelHint">长按 Gemini 可新开网页</span>
+      </div>
+      <div class="channel-grid" id="channelGrid"></div>
+      <button class="codex-switch-bar" id="codexSwitchBtn" type="button" hidden>
+        <span class="codex-badge">GPT</span>
+        <span class="codex-arrows">⇄</span>
+        <span class="codex-badge codex-accent">Codex</span>
+        <span class="codex-label">点击一键切换</span>
+      </button>
+    </section>
+
+    <!-- 2. Quick Prompt Macro Matrix (3x2) -->
+    <section class="panel-section">
+      <div class="section-meta">
+        <span>MACROS · 快捷指令</span>
+        <span class="hint-micro">一键注入</span>
+      </div>
+      <div class="macro-grid" id="macroGrid"></div>
+    </section>
+
+    <!-- 3. Core Remote D-Pad & Stop Control -->
+    <section class="dpad-section">
+      <div class="dpad-well">
+        <button class="dpad-btn dpad-up" data-cmd="scroll_up" type="button" aria-label="向上翻页">
+          <span class="dpad-arrow">▲</span>
+          <span class="dpad-lbl">上翻</span>
+        </button>
+
+        <button class="dpad-btn dpad-left" data-cmd="prev_window" type="button" aria-label="上一任务">
+          <span class="dpad-arrow">◀</span>
+          <span class="dpad-lbl">上任务</span>
+        </button>
+
+        <button class="dpad-center" data-cmd="submit" type="button" aria-label="确认或发送">
+          <span class="center-icon">⏎</span>
+          <span class="center-lbl">确认</span>
+        </button>
+
+        <button class="dpad-btn dpad-right" data-cmd="next_window" type="button" aria-label="下一任务">
+          <span class="dpad-arrow">▶</span>
+          <span class="dpad-lbl">下任务</span>
+        </button>
+
+        <button class="dpad-btn dpad-down" data-cmd="scroll_down" type="button" aria-label="向下翻页">
+          <span class="dpad-lbl">下翻</span>
+          <span class="dpad-arrow">▼</span>
+        </button>
+      </div>
+
+      <button class="stop-bar" data-cmd="stop" type="button">
+        <span class="stop-square"></span>
+        <span>停止生成</span>
+        <span class="stop-code">ESC</span>
+      </button>
+    </section>
+
+    <!-- 4. Bottom Voice / Text Input Dock -->
+    <footer class="input-dock">
+      <div class="dock-top">
+        <button class="auto-send-pill active" id="autoSendToggle" type="button">
+          <span class="pill-dot"></span>
+          自动回车发送
+        </button>
+        <span class="toast-inline" id="toastInline">就绪</span>
+      </div>
+
+      <form class="dock-form" id="sendForm" autocomplete="off">
+        <button class="mic-btn" id="micBtn" type="button" aria-label="语音输入">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="2" width="6" height="12" rx="3"></rect>
+            <path d="M5 10v2a7 7 0 0 0 14 0v-2"></path>
+            <line x1="12" y1="19" x2="12" y2="22"></line>
+          </svg>
+        </button>
+        <input
+          type="text"
+          id="promptInput"
+          class="dock-input"
+          placeholder="点击键盘麦克风听写或输入…"
+          enterkeyhint="send"
+        />
+        <button class="send-btn" id="sendBtn" type="submit" aria-label="发送">
+          发送
+        </button>
+      </form>
+    </footer>
+  </main>
+
+  <!-- Screenshot Preview Modal -->
+  <div class="modal-backdrop" id="shotModal" hidden>
+    <div class="modal-sheet shot-sheet">
+      <div class="modal-header">
+        <h2>Mac 截屏预览</h2>
+        <button class="close-btn" id="shotDiscardTopBtn" type="button">关闭</button>
+      </div>
+      <div class="shot-body">
+        <div class="shot-frame" id="shotPreviewTrigger">
+          <img id="shotPreviewImg" src="" alt="Mac 截图预览" />
+          <span class="shot-edit-badge">点击大图查看 / 标注裁剪</span>
+        </div>
+        <input
+          type="text"
+          id="shotCaptionInput"
+          class="shot-caption-input"
+          placeholder="附带一句说明（可选，直接发送可留空）…"
+          enterkeyhint="send"
+        />
+      </div>
+      <div class="shot-actions">
+        <button class="shot-btn shot-delete" id="shotDeleteBtn" type="button">删除图片</button>
+        <button class="shot-btn shot-paste" id="shotPasteBtn" type="button">仅粘贴</button>
+        <button class="shot-btn shot-send" id="shotSendBtn" type="button">继续发送</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fullscreen Screenshot Viewer & Editor -->
+  <div class="editor-overlay" id="shotEditorModal" hidden>
+    <header class="editor-top">
+      <button class="editor-top-btn" id="edCancelBtn" type="button">取消</button>
+      <div class="editor-top-mid">
+        <button class="editor-top-btn" id="edUndoBtn" type="button">撤销</button>
+        <button class="editor-top-btn" id="edResetBtn" type="button">原图</button>
+      </div>
+      <button class="editor-top-btn editor-done" id="edDoneBtn" type="button">完成</button>
+    </header>
+    <div class="editor-stage" id="editorStage">
+      <canvas id="editorCanvas"></canvas>
+    </div>
+    <footer class="editor-toolbar">
+      <button class="ed-tool active" data-tool="view" id="toolViewBtn" type="button">🔍 缩放查看</button>
+      <button class="ed-tool" data-tool="draw" id="toolDrawBtn" type="button">✏️ 红笔标注</button>
+      <button class="ed-tool" data-tool="crop" id="toolCropBtn" type="button">✂️ 框选裁剪</button>
+      <button class="ed-tool ed-apply-crop" id="applyCropBtn" type="button" hidden>✓ 确认裁剪</button>
+    </footer>
+  </div>
+
+  <!-- Latest 5 Replies Drawer -->
+  <div class="modal-backdrop" id="repliesModal" hidden>
+    <div class="modal-sheet replies-sheet">
+      <div class="modal-header">
+        <h2 id="repliesTitle">最近 5 条回复</h2>
+        <div class="replies-header-actions">
+          <button class="reply-mini-btn" id="refreshRepliesBtn" type="button">刷新</button>
+          <button class="close-btn" id="closeRepliesBtn" type="button">关闭</button>
+        </div>
+      </div>
+      <div class="replies-body" id="repliesBody">
+        <div class="reply-empty">正在读取回复…</div>
+      </div>
+      <div class="replies-footer">
+        <span class="replies-hint">每 3 秒自动同步 · 仅保留最近 5 条</span>
+        <button class="reply-mini-btn" id="repliesShotFallbackBtn" type="button">📷 截屏看画面</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal" hidden>
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2>快捷宏键设置</h2>
+        <button class="close-btn" id="closeSettingsBtn" type="button">完成</button>
+      </div>
+      <div class="modal-body" id="settingsBody"></div>
+      <div class="modal-footer">
+        <button class="save-btn" id="saveSettingsBtn" type="button">保存到 Mac (config.json)</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js?v=10"></script>
+</body>
+</html>
